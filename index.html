@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarnim Sawane</title>
+<meta name="description" content="Swarnim Sawane, software engineer at Oracle. Building developer tools at Oracle, and a prompt-completion app on the side.">
+<meta property="og:title" content="Swarnim Sawane">
+<meta property="og:description" content="Building developer tools at Oracle, and a prompt-completion app on the side.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#05060a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%2305060a%27/%3E%3Ccircle cx=%2716%27 cy=%2716%27 r=%276%27 fill=%27%238b7bff%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sparse, precise, alive.
+   IDEA: the number field is the website; every visual is made of the same reactive digits.
+   PICTURE: digits that form the name, then rebuild into one shape per project as you scroll.
+   COLOUR and TYPE: near-black, cool white digits, one violet accent; Space Grotesk and JetBrains Mono.
+   LAYOUT: one sticky full-screen stage; shape on one side, short text on the other, alternating. */
+:root{color-scheme:dark;--bg:#05060a;--ink:#e7ebf3;--mute:#8a93a6;--vio:#8b7bff;--line:rgba(231,235,243,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+#cv{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-hidden="true"></canvas>
+
+<style>
+.nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:22px;padding:18px max(4vw,18px);font-size:14px;background:linear-gradient(#05060ad0,#05060a00)}
+.nav .me{font-weight:500;text-decoration:none;margin-right:auto}
+.nav a:not(.me){color:var(--mute);text-decoration:none;padding:10px 0}
+.nav a:hover,.nav a:focus-visible{color:var(--ink)}
+.dots{position:fixed;right:max(1.6vw,10px);top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:4px}
+.dots button{width:22px;height:22px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.dots button i{width:6px;height:6px;border-radius:50%;background:rgba(231,235,243,.25);transition:background .2s,transform .2s}
+.dots button.on i{background:var(--vio);transform:scale(1.5)}
+.dots button:focus-visible{outline:1px solid var(--vio)}
+@media(max-width:760px){.dots{display:none}}
+</style>
+<header class="nav">
+  <a class="me" href="#top">swarnim sawane<span class="dot">.</span></a>
+  <a href="https://github.com/swarnim-sawane">GitHub</a>
+  <a href="https://www.linkedin.com/in/swarnim-sawane/">LinkedIn</a>
+  <a href="#" data-jump="9">Contact</a>
+</header>
+<nav class="dots" id="dots" aria-label="Sections"></nav>
+
+<style>
+.stage{position:relative;height:1050vh;z-index:1;pointer-events:none}
+.pin{position:sticky;top:0;height:100vh;overflow:hidden}
+.t0{position:absolute;left:0;right:0;bottom:clamp(30px,8vh,84px);padding:0 22px}
+.t0 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.intro{max-width:660px;margin:0 auto}
+.k{font:400 13px "JetBrains Mono",monospace;color:var(--vio);margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;font:400 13px "JetBrains Mono",monospace;color:var(--mute)}
+.meta span:first-child{color:var(--vio)}
+.meta i{width:4px;height:4px;border-radius:50%;background:var(--line)}
+.say{margin:10px 0 0;font-size:clamp(24px,2.6vw,34px);line-height:1.2;letter-spacing:-.02em;font-weight:500;min-height:2.4em;color:var(--ink)}
+.ghost{color:rgba(231,235,243,.28)}
+.caret{display:inline-block;width:.08em;height:1em;margin-left:2px;vertical-align:-.12em;background:var(--vio);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tab{display:inline-block;margin-left:10px;vertical-align:.2em;font:500 11px "JetBrains Mono",monospace;color:var(--mute);border:1px solid var(--line);border-bottom-width:2px;padding:2px 7px;transition:background .12s,color .12s,transform .12s;opacity:0}
+.tab.show{opacity:1}
+.tab.down{background:var(--vio);border-color:var(--vio);color:#fff;transform:translateY(1px)}
+.hint{margin-top:16px;font:400 12px "JetBrains Mono",monospace;color:var(--mute)}
+@media(max-width:760px){.say{font-size:22px}.tab{display:none}}
+.panel{position:absolute;top:50%;transform:translateY(-50%);width:min(38vw,500px);opacity:0}
+.panel.L{left:max(6vw,24px)}.panel.R{right:max(6vw,48px)}
+.panel h2{font-size:clamp(40px,5vw,68px);line-height:1;letter-spacing:-.04em;margin:0;font-weight:700;text-wrap:balance}
+.panel p{color:#c9cfdb;font-size:17px;margin:18px 0 0;max-width:44ch}
+.panel p b{color:var(--ink);font-weight:500}
+.stack{font:400 12.5px/1.7 "JetBrains Mono",monospace;color:var(--mute);margin-top:16px}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.links a,.links button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);text-decoration:none;font:500 15px "Space Grotesk",sans-serif;background:rgba(5,6,10,.75);color:var(--ink);cursor:pointer}
+.links a:first-child,.links button.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.links a:hover,.links a:focus-visible,.links button:hover,.links button:focus-visible{background:var(--vio);border-color:var(--vio);color:#fff}
+.badge{display:inline-block;margin-top:18px;font:500 12px "JetBrains Mono",monospace;color:var(--vio);border:1px solid rgba(139,123,255,.45);padding:5px 10px}
+.jr{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.jr li{display:grid;grid-template-columns:7.5em 1fr;gap:12px;font-size:15.5px;color:#c9cfdb}
+.jr li span{font:400 12.5px "JetBrains Mono",monospace;color:var(--mute);padding-top:3px}
+.jr li b{color:var(--ink);font-weight:500}
+.panel.tight h2{font-size:clamp(32px,3.6vw,50px)}
+.panel.tight .jr{gap:9px}
+@media(max-height:720px) and (min-width:761px){.panel h2{font-size:clamp(34px,4vw,52px)}.panel p{font-size:15.5px;margin-top:12px}.panel.tight h2{font-size:34px}.jr li{font-size:14.5px}}
+.pr{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:18px}
+.pr li{border-top:1px solid var(--line);padding-top:14px}
+.pr h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.pr p{margin:6px 0 0;font-size:15.5px}
+.pr a{display:inline-flex;align-items:center;min-height:40px;margin-top:6px;font:500 14px 'JetBrains Mono',monospace;color:var(--vio);text-decoration:none}
+.pr a:hover,.pr a:focus-visible{color:#fff}
+.cf{margin-top:18px;display:grid;gap:10px;max-width:460px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fl{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cf input,.cf textarea{width:100%;min-height:44px;padding:10px 12px;background:rgba(5,6,10,.85);border:1px solid var(--line);color:var(--ink);font:400 16px "Space Grotesk",sans-serif;border-radius:0;resize:vertical}
+.cf textarea{min-height:84px}
+.cf input::placeholder,.cf textarea::placeholder{color:#6b7385}
+.cf input:focus,.cf textarea:focus{outline:none;border-color:var(--vio)}
+.cf [aria-invalid="true"],.cf [aria-invalid="true"]:focus{border-color:#ff7a7a}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.fact{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.send{min-height:44px;padding:0 20px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:500 15px "Space Grotesk",sans-serif;cursor:pointer}
+.send:hover,.send:focus-visible{background:var(--vio);border-color:var(--vio);color:#fff}
+.send[disabled]{opacity:.6;cursor:progress}
+.fstat{font-size:14px;color:var(--mute)}
+.fstat.ok{color:#8ff0c0}.fstat.err{color:#ff8a8a}
+.alt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:14px;font-size:14px;color:var(--mute)}
+.alt .mono{font-size:13px}
+.alt a,.alt button{background:none;border:0;padding:8px 0;color:var(--ink);font:500 14px "Space Grotesk",sans-serif;cursor:pointer;text-decoration:none}
+.alt a:hover,.alt button:hover,.alt a:focus-visible,.alt button:focus-visible{color:var(--vio)}
+.panel.contact h2{font-size:clamp(40px,4.4vw,60px)}
+@media(max-height:760px) and (min-width:761px){.panel.contact h2{font-size:40px}.panel.contact>p:not(.k){display:none}.cf textarea{min-height:64px}.cf{margin-top:14px}}
+.dot{color:var(--vio)}
+.handles{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:4px}
+.handles a{padding:7px 0;font:400 13px "JetBrains Mono",monospace;color:var(--mute);text-decoration:none}
+.handles a:hover,.handles a:focus-visible{color:var(--vio)}
+.foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 24px;padding:20px max(4vw,18px);color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.foot nav{display:flex;flex-wrap:wrap;gap:2px 18px}
+.foot a{padding:8px 0;color:var(--mute);text-decoration:none;font:400 13px "JetBrains Mono",monospace}
+.foot a:hover,.foot a:focus-visible{color:var(--ink)}
+
+.addr{font:500 clamp(18px,2vw,24px) "JetBrains Mono",monospace;margin-top:18px;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .panel,.panel.L,.panel.R{left:20px;right:20px;width:auto;top:auto;bottom:4vh;transform:none}
+  .panel h2{font-size:clamp(34px,10vw,46px)}.panel p{font-size:15.5px;margin-top:12px}.stack{margin-top:10px}.links{margin-top:14px}
+  .jr li{grid-template-columns:6em 1fr;font-size:14px}
+  .pr{gap:8px;margin-top:12px}.pr li{padding-top:10px}.pr h3{font-size:18px}.pr p{font-size:14px;margin-top:4px}.pr a{min-height:36px;margin-top:2px}
+  .panel.contact h2{font-size:30px}.panel.contact>p:not(.k){display:none}.frow{grid-template-columns:minmax(0,1fr)}.cf{gap:8px;margin-top:12px}.cf textarea{min-height:64px}.alt{margin-top:10px}
+  .panel.tight h2{font-size:30px}.panel.tight .stack{display:none}.panel.tight .jr{gap:6px;margin-top:10px}
+}
+</style>
+<section class="stage" id="top" aria-label="Portfolio">
+  <div class="pin">
+    <div class="t0" id="p0">
+      <h1>Swarnim Sawane</h1>
+      <div class="intro">
+        <p class="meta"><span>Software engineer at Oracle</span></p>
+        <p class="say" aria-label="Building developer tools at Oracle, and a prompt-completion app on the side."><span class="typed" id="typed" aria-hidden="true">Building developer tools at Oracle, and a prompt‑completion app on the side.</span><span class="ghost" id="ghost" aria-hidden="true"></span><span class="caret" aria-hidden="true"></span><kbd class="tab" id="tabkey" aria-hidden="true">tab</kbd></p>
+      </div>
+    </div>
+
+    <article class="panel L" id="p1">
+      <p class="k">at Oracle · in production</p>
+      <h2>HAR Analyzer</h2>
+      <p>Turns a customer's browser capture into a diagnosis by connecting failed network requests with console logs. I designed it and took it from MVP to production on OCI. It serves <b>1,000+ active users</b> and cut browser-failure analysis time by <b>60%</b>.</p>
+      <div class="stack">Node.js · BullMQ · Redis · PostgreSQL · OCI Object Storage</div>
+    </article>
+    <article class="panel R" id="p2">
+      <p class="k">Mac and Windows app</p>
+      <h2>Ahed</h2>
+      <p>A prompting sidekick that finishes your prompt from the conversation, so you press <b>Tab</b> instead of typing. Works in Claude, ChatGPT and Codex. I built the native apps and the hosted inference gateway, which reserves usage before each model call so retries never count twice.</p>
+      <div class="stack">Swift · C# / .NET · Node.js · PostgreSQL · llama.cpp</div>
+      <div class="links"><a href="https://ahed.app/">ahed.app</a><a href="https://github.com/swarnim-sawane/ahed-releases">Mac install guide</a></div>
+    </article>
+    <article class="panel L" id="p3">
+      <p class="k">computer vision · startup</p>
+      <h2>MAVX</h2>
+      <p>Measures machine vibration from ordinary video, using U-Net motion magnification and FFT analysis, validated against lab ground truth. I led the team that won Smart India Hackathon 2023, then ran the startup, which won a <b>₹5 lakh</b> Ministry of Education grant. DRDO used the demo.</p>
+      <div class="stack">Python · TensorFlow · OpenCV · FFT</div>
+      <span class="badge">Smart India Hackathon 2023 winner</span>
+    </article>
+    <article class="panel R" id="p4">
+      <p class="k">booking site · live</p>
+      <h2>Nakshatra</h2>
+      <p>Kundli consultations with Nilima Sawane. Live availability through a server-only Cal ID proxy, Razorpay payment and a Google Meet link, without the site ever touching birth or payment details. A private admin app tracks bookings and WhatsApp reminders.</p>
+      <div class="stack">TypeScript · Cal ID · Razorpay · Neon Postgres</div>
+      <div class="links"><a href="https://nilimasawane.com">nilimasawane.com</a><a href="https://github.com/swarnim-sawane/nakshatra-booking">GitHub</a></div>
+    </article>
+    <article class="panel L" id="p5">
+      <p class="k">art gallery · live</p>
+      <h2>Sunil A. Sawane</h2>
+      <p>An online gallery for Sunil A. Sawane's original pen, ink and colour artworks, with each piece presented on its own and a full gallery to browse.</p>
+      <div class="stack">HTML · CSS · Vercel</div>
+      <div class="links"><a href="https://sunilsawane.com">sunilsawane.com</a></div>
+    </article>
+    <article class="panel R" id="p6">
+      <p class="k">open source · early stage</p>
+      <h2>Prototypes</h2>
+      <ul class="pr">
+        <li><h3>AI Screenshot</h3><p>Drag to select any part of a web page and get an instant AI explanation, with follow-up chat. Groq LLaMA models, Ctrl+Shift+S.</p><a href="https://github.com/swarnim-sawane/AI-Screenshot-Extension">GitHub</a></li>
+        <li><h3>CodeCanvas</h3><p>A live, local-first architecture map of what your coding agent is changing. No API key, no cloud, no upload.</p><a href="https://github.com/swarnim-sawane/CodeCanvas">GitHub</a></li>
+      </ul>
+    </article>
+    <article class="panel L tight" id="p7">
+      <p class="k">journey</p>
+      <h2>Shipped to production in year one</h2>
+      <ul class="jr">
+        <li><span>2025 to now</span><div><b>Oracle</b>, Application Software Engineer I. HAR Analyzer, SR Copilot, Oracle Analytics reporting apps.</div></li>
+        <li><span>2024</span><div><b>Cloudraft</b>, AI Research Intern. Incident-response time cut by 40%, model latency by 25%.</div></li>
+        <li><span>2023</span><div><b>Smart India Hackathon</b>, winning team lead, then CEO of MAVX.</div></li>
+        <li><span>2021 to 2025</span><div><b>Mahindra University</b>, B.Tech in AI. OCI Generative AI Professional.</div></li>
+      </ul>
+      <div class="stack">Python · TypeScript · Swift · FastAPI · PostgreSQL · Redis · OCI · AWS · Docker · Kubernetes · LangGraph · LangChain · Qdrant</div>
+    </article>
+    <article class="panel R" id="p8">
+      <p class="k">after hours</p>
+      <h2>Music producer by night</h2>
+      <p>I produce in FL Studio and play piano. My original tracks, like <b>Soul</b> and <b>Wonderland</b>, are on my YouTube channel, Melodicious.</p>
+      <div class="links"><a href="https://youtube.com/@melodicious5698">Melodicious on YouTube</a></div>
+    </article>
+    <article class="panel L contact" id="p9">
+      <h2>Let's connect<span class="dot">.</span></h2>
+      <p>Open to roles in AI engineering, data platforms and developer tools. Leave a message and I'll get back to you.</p>
+      <form class="cf" id="cform" action="https://formspree.io/f/mdoraklr" method="POST" novalidate>
+        <div class="frow">
+          <label class="fl"><span class="sr">Name</span><input name="name" id="f-name" autocomplete="name" placeholder="Your name" required></label>
+          <label class="fl"><span class="sr">Email</span><input type="email" name="email" id="f-email" autocomplete="email" placeholder="you@company.com" required></label>
+        </div>
+        <label class="fl"><span class="sr">Message</span><textarea name="message" id="f-msg" rows="3" placeholder="What would you like to talk about?" required></textarea></label>
+        <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="fact"><button class="send" id="f-send" type="submit">Send message</button><span class="fstat" id="f-stat" role="status" aria-live="polite"></span></div>
+      </form>
+      <div class="alt"><span class="mono">swarnim.sawane@gmail.com</span><button type="button" id="copy">Copy email</button></div>
+      <nav class="handles" aria-label="Elsewhere"><a href="https://github.com/swarnim-sawane">GitHub</a><a href="https://www.linkedin.com/in/swarnim-sawane/">LinkedIn</a><a href="https://www.instagram.com/swarnim_sawane/">Instagram</a><a href="https://youtube.com/@melodicious5698">YouTube</a><a href="https://medium.com/@swarnim.sawane">Medium</a><a href="https://dev.to/swarnimsawane">DEV</a><a href="https://www.facebook.com/profile.php?id=100006044745383">Facebook</a></nav>
+    </article>
+  </div>
+</section>
+<footer class="foot"><span>© 2026 Swarnim Sawane<span class="dot">.</span></span><nav aria-label="Handles"><a href="https://github.com/swarnim-sawane">GitHub</a><a href="https://www.linkedin.com/in/swarnim-sawane/">LinkedIn</a><a href="https://www.instagram.com/swarnim_sawane/">Instagram</a><a href="https://youtube.com/@melodicious5698">YouTube</a><a href="https://medium.com/@swarnim.sawane">Medium</a><a href="https://dev.to/swarnimsawane">DEV</a><a href="https://www.facebook.com/profile.php?id=100006044745383">Facebook</a></nav></footer>
+
+<script>
+{
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const stage = document.querySelector('.stage');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const MONO = '"JetBrains Mono", ui-monospace, monospace', SANS = '"Space Grotesk", system-ui, sans-serif';
+  const F = 10, HOLD_END = .45;
+  const LABELS = ['Intro', 'HAR Analyzer', 'Ahed', 'MAVX', 'Nakshatra', 'Art gallery', 'Prototypes', 'Journey', 'Music', 'Contact'];
+  const panels = Array.from({ length: F }, (_, i) => document.getElementById('p' + i));
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const ease = t => t * t * (3 - 2 * t);
+  const rand = (a, b) => a + Math.random() * (b - a);
+  let W = 0, H = 0, N = 0, STEP = 7, ready = false, cells = [];
+  let X = [], Y = [], K = [], AUX = [], META = [];
+  let px, py, vx, vy, dg, jit;
+  const mouse = { x: -9999, y: -9999 };
+
+  /* digit sprites: 10 digits x 4 tones */
+  const TONES = ['rgba(231,235,243,.92)', 'rgba(231,235,243,.45)', 'rgba(139,123,255,1)', 'rgba(205,198,255,1)'];
+  let SPR = [], SS = 9;
+  const makeSprites = size => {
+    SS = size; SPR = TONES.map(col => Array.from({ length: 10 }, (_, d) => {
+      const c = document.createElement('canvas'), s = Math.ceil(size * 1.2 * DPR);
+      c.width = c.height = s; const x = c.getContext('2d');
+      x.scale(DPR, DPR); x.fillStyle = col; x.font = `500 ${size}px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(d, size * .6, size * .6); return c;
+    }));
+  };
+
+  /* colour codes used while drawing shapes: each becomes a behaviour */
+  const C = { n: '#ffffff', acc: '#ff0000', blink: '#00ff00', wave: '#0000ff', star: '#ffff00', flow: '#00ffff', bar: '#ff00ff' };
+  const kindOf = (r, g, b) => {
+    const R = r > 160, G = g > 160, B = b > 160;
+    if (R && G && B) return 0; if (R && !G && !B) return 1; if (!R && G && !B) return 2; if (!R && !G && B) return 3;
+    if (R && G && !B) return 4; if (!R && G && B) return 5; if (R && !G && B) return 6; return 0;
+  };
+
+  const box = k => {
+    const mob = W < 760;
+    if (mob) return { x: W * .1, y: H * .09, w: W * .8, h: k === 9 ? H * .22 : k === 8 ? H * .3 : k === 7 || k === 6 ? H * .26 : H * .36 };
+    const right = k % 2 === 1;
+    return { x: right ? W * .5 : W * .06, y: H * .14, w: W * .42, h: H * .74 };
+  };
+
+  let LW = 1;
+  const SHAPES = {
+    har(o) {
+      const rr = (x, y, w, h, r) => { o.beginPath(); o.moveTo(x + r, y); o.arcTo(x + w, y, x + w, y + h, r); o.arcTo(x + w, y + h, x, y + h, r); o.arcTo(x, y + h, x, y, r); o.arcTo(x, y, x + w, y, r); o.closePath(); };
+      o.strokeStyle = C.n; o.lineWidth = 2.4; rr(4, 8, 82, 66, 4); o.stroke();
+      o.fillStyle = C.n; o.fillRect(4, 19, 82, 1.6);
+      [10, 15.5, 21].forEach(x => { o.beginPath(); o.arc(x, 13.6, 1.7, 0, 7); o.fill(); });
+      o.lineWidth = 1.1; rr(30, 11, 48, 5.4, 2.4); o.stroke();
+      [[0, 44], [1, 56], [2, 32], [3, 48], [4, 38], [5, 26]].forEach(([i, l]) => { o.fillStyle = i === 4 ? C.acc : C.n; o.fillRect(11, 27 + i * 7.6, l, 3.2); });
+      o.save(); o.globalCompositeOperation = 'destination-out'; o.beginPath(); o.arc(62, 58, 15, 0, 7); o.fill(); o.restore();
+      o.fillStyle = C.acc; o.fillRect(48, 56, 28, 5.2);
+      o.fillStyle = C.n; o.fillRect(50, 48.6, 18, 3.2); o.fillRect(54, 64.4, 16, 3.2);
+      o.strokeStyle = C.n; o.lineWidth = 3.4; o.beginPath(); o.arc(62, 58, 15, 0, 7); o.stroke();
+      o.lineWidth = 6; o.lineCap = 'round'; o.beginPath(); o.moveTo(73, 69); o.lineTo(90, 86); o.stroke(); o.lineCap = 'butt';
+    },
+
+    ahed(o) {
+      o.strokeStyle = C.n; o.lineWidth = 3.4; o.lineJoin = 'round';
+      const rr = (x, y, w, h, r) => { o.beginPath(); o.moveTo(x + r, y); o.arcTo(x + w, y, x + w, y + h, r); o.arcTo(x + w, y + h, x, y + h, r); o.arcTo(x, y + h, x, y, r); o.arcTo(x, y, x + w, y, r); o.closePath(); o.stroke(); };
+      rr(4, 26, 66, 48, 8);
+      o.lineWidth = 3; o.beginPath(); o.moveTo(16, 42); o.lineTo(42, 42); o.stroke();
+      o.beginPath(); o.moveTo(35, 35); o.lineTo(43, 42); o.lineTo(35, 49); o.stroke();
+      o.beginPath(); o.moveTo(46, 34); o.lineTo(46, 50); o.stroke();
+      o.fillStyle = C.n; o.font = `700 15px ${SANS}`; o.fillText('tab', 15, 66);
+      o.fillStyle = C.blink; o.fillRect(84, 28, 4, 44);
+    },
+    canvas(o) {
+      const bx = [[4, 6, 34, 22], [62, 6, 34, 22], [33, 40, 34, 22], [4, 74, 34, 20], [62, 74, 34, 20]];
+      const mid = b => [b[0] + b[2] / 2, b[1] + b[3] / 2];
+      o.strokeStyle = C.flow; o.lineWidth = 1.8 * LW;
+      [[0, 2], [1, 2], [2, 3], [2, 4]].forEach(([a, b]) => { const p = mid(bx[a]), q = mid(bx[b]); o.beginPath(); o.moveTo(p[0], p[1]); o.lineTo(q[0], q[1]); o.stroke(); });
+      bx.forEach(b => { o.save(); o.globalCompositeOperation = 'destination-out'; o.fillRect(b[0], b[1], b[2], b[3]); o.restore(); o.strokeStyle = C.n; o.lineWidth = 2.6 * LW; o.strokeRect(b[0], b[1], b[2], b[3]); o.fillStyle = C.n; o.fillRect(b[0], b[1], b[2], 5); });
+    },
+    mavx(o) {
+      o.strokeStyle = C.wave; o.lineWidth = 1.7;
+      [22, 31, 40].forEach(y => { o.beginPath(); o.moveTo(2, y); o.lineTo(98, y); o.stroke(); });
+      o.fillStyle = C.bar;
+      for (let i = 0; i < 14; i++) { const h = 12 + Math.abs(Math.sin(i * 1.7)) * 24; o.fillRect(4 + i * 6.8, 94 - h, 4.2, h); }
+      o.fillStyle = C.n; o.fillRect(2, 95, 96, 1.2);
+    },
+    moon(o) {
+      o.fillStyle = C.n; o.beginPath(); o.arc(40, 52, 30, 0, 7); o.fill();
+      o.globalCompositeOperation = 'destination-out'; o.beginPath(); o.arc(53, 43, 27, 0, 7); o.fill(); o.globalCompositeOperation = 'source-over';
+      const st = [[66, 14], [80, 26], [90, 44], [78, 60], [92, 78], [70, 86]];
+      o.strokeStyle = C.n; o.lineWidth = .8; o.beginPath(); st.forEach((s, i) => i ? o.lineTo(s[0], s[1]) : o.moveTo(s[0], s[1])); o.stroke();
+      o.fillStyle = C.star; st.forEach(([x, y]) => { o.beginPath(); o.arc(x, y, 3.4, 0, 7); o.fill(); });
+    },
+    frame(o) {
+      o.strokeStyle = C.n; o.lineWidth = 5; o.strokeRect(8, 8, 84, 84);
+      o.lineWidth = 1.2; o.strokeRect(18, 18, 64, 64);
+      o.strokeStyle = C.acc; o.lineWidth = 7; o.lineCap = 'round';
+      o.beginPath(); o.moveTo(28, 64); o.bezierCurveTo(38, 28, 56, 82, 72, 36); o.stroke();
+      o.fillStyle = C.n; o.beginPath(); o.arc(66, 30, 5, 0, 7); o.fill();
+    },
+    shot(o) {
+      o.strokeStyle = C.n; o.lineWidth = 2 * LW; o.setLineDash([5, 3.5]); o.strokeRect(8, 12, 66, 50); o.setLineDash([]);
+      o.fillStyle = C.n; [[8, 12], [74, 12], [8, 62], [74, 62]].forEach(([x, y]) => o.fillRect(x - 3.5, y - 3.5, 7, 7));
+      o.fillStyle = C.acc; o.save(); o.translate(68, 56); o.scale(1.15, 1.15);
+      o.beginPath(); [[0, 0], [0, 28], [7, 21], [12, 32], [18, 29.5], [13, 19], [22, 19]].forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); o.closePath(); o.fill(); o.restore();
+    },
+    journey(o) {
+      o.strokeStyle = C.n; o.lineWidth = 2.4; o.lineJoin = 'round';
+      o.beginPath(); [[4, 88], [28, 88], [28, 66], [52, 66], [52, 44], [76, 44], [76, 22], [96, 22]].forEach((p, i) => i ? o.lineTo(p[0], p[1]) : o.moveTo(p[0], p[1])); o.stroke();
+      [[16, 88], [40, 66], [64, 44], [88, 22]].forEach(([x, y], i) => { o.fillStyle = i === 3 ? C.acc : C.n; o.beginPath(); o.arc(x, y, 4.6, 0, 7); o.fill(); });
+    },
+    protos(o) {
+      LW = 1.9;
+      o.save(); o.translate(-2, 4); o.scale(.54, .54); SHAPES.shot(o); o.restore();
+      o.save(); o.translate(48, 46); o.scale(.52, .52); SHAPES.canvas(o); o.restore();
+      LW = 1;
+    },
+    piano(o) {
+      const n = 8, x0 = 4, w = 92 / n, y0 = 40, h = 52;
+      o.strokeStyle = C.n; o.lineWidth = 1.8;
+      for (let i = 0; i < n; i++) o.strokeRect(x0 + i * w, y0, w, h);
+      o.fillStyle = C.n;
+      [0, 1, 3, 4, 5].forEach(i => o.fillRect(x0 + (i + 1) * w - w * .3, y0, w * .6, h * .6));
+      const note = (x, y, s2) => { o.save(); o.translate(x, y); o.scale(s2, s2); o.fillStyle = C.star; o.beginPath(); o.ellipse(0, 0, 4.2, 3, -.4, 0, 7); o.fill(); o.fillRect(3, -18, 1.6, 18); o.beginPath(); o.moveTo(4.6, -18); o.quadraticCurveTo(11, -13, 9, -6); o.quadraticCurveTo(9, -12, 4.6, -13); o.fill(); o.restore(); };
+      note(22, 28, 1.1); note(50, 18, .9); note(76, 30, 1);
+    },
+    at(o) { o.fillStyle = C.n; o.font = `700 104px ${SANS}`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('@', 50, 46); }
+  };
+  const ORDER = [null, 'har', 'ahed', 'mavx', 'moon', 'frame', 'protos', 'journey', 'piano', 'at'];
+
+  const sample = (draw, step) => {
+    const off = document.createElement('canvas'); off.width = W; off.height = H;
+    const o = off.getContext('2d', { willReadFrequently: true });
+    const meta = draw(o) || {};
+    if (typeof step === 'function') step = step();
+    const img = o.getImageData(0, 0, W, H).data, pts = [];
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      const i = (y * W + x) * 4; if (img[i + 3] < 140) continue;
+      pts.push({ x, y, k: kindOf(img[i], img[i + 1], img[i + 2]) });
+    }
+    return { pts, meta };
+  };
+  const nameDraw = o => {
+    const lines = ['SWARNIM', 'SAWANE'];
+    o.font = `700 100px ${SANS}`;
+    const wide = Math.max(...lines.map(l => o.measureText(l).width));
+    const fs = Math.min(W * (W < 700 ? .9 : .78) / wide * 100, H * .27);
+    o.font = `700 ${fs}px ${SANS}`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillStyle = '#fff';
+    const cy = H * (W < 700 ? .4 : .42), lh = fs * .92;
+    o.fillText(lines[0], W / 2, cy - lh / 2); o.fillText(lines[1], W / 2, cy + lh / 2);
+    STEP = W < 700 ? 5 : clamp(Math.round(fs / 26), 6, 9);
+    const intro = document.querySelector('.intro'); if (intro) intro.style.maxWidth = W < 760 ? '' : Math.round(wide * fs / 100) + 'px';
+    return {};
+  };
+  const shapeDraw = (k, name) => o => {
+    const b = box(k), s = Math.min(b.w, b.h) * .9, ox = b.x + (b.w - s) / 2, oy = b.y + (b.h - s) / 2;
+    o.setTransform(s / 100, 0, 0, s / 100, ox, oy);
+    SHAPES[name](o);
+    o.setTransform(1, 0, 0, 1, 0, 0);
+    return { ox, oy, s };
+  };
+
+  const build = () => {
+    W = innerWidth; H = innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cells = [];
+    for (let y = 14; y < H; y += 28) for (let x = 14; x < W; x += 28) cells.push({ x, y, d: Math.random() * 10 | 0, f: 0 });
+    const forms = [sample(nameDraw, () => STEP)];
+    makeSprites(Math.round(STEP * 1.25));
+    const sstep = Math.max(4, Math.round(STEP * .8));
+    for (let k = 1; k < F; k++) forms.push(sample(shapeDraw(k, ORDER[k]), sstep));
+    const n = W < 700 ? 1500 : 3000;
+    const old = N && px ? { px, py } : null;
+    N = n; X = []; Y = []; K = []; AUX = []; META = [];
+    forms.forEach(({ pts, meta }, k) => {
+      const out = pts.slice().sort(() => Math.random() - .5);
+      const src = pts.length ? pts : [{ x: W / 2, y: H / 2, k: 0 }];
+      while (out.length < n) { const s = src[Math.random() * src.length | 0]; out.push({ x: s.x + rand(-STEP * .35, STEP * .35), y: s.y + rand(-STEP * .35, STEP * .35), k: s.k }); }
+      out.length = n;
+      const xs = new Float32Array(n), ys = new Float32Array(n), ks = new Uint8Array(n);
+      out.forEach((p, i) => { xs[i] = p.x; ys[i] = p.y; ks[i] = p.k; });
+      X.push(xs); Y.push(ys); K.push(ks); META.push(meta);
+    });
+    px = new Float32Array(n); py = new Float32Array(n); vx = new Float32Array(n); vy = new Float32Array(n); dg = new Uint8Array(n); jit = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      px[i] = old && i < old.px.length ? old.px[i] : (reduce ? X[0][i] : rand(0, W));
+      py[i] = old && i < old.py.length ? old.py[i] : (reduce ? Y[0][i] : rand(0, H));
+      dg[i] = Math.random() * 10 | 0; jit[i] = rand(0, .07);
+    }
+    ready = true;
+  };
+
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  document.addEventListener('pointerout', e => { if (!e.relatedTarget) mouse.x = mouse.y = -9999; });
+
+  const state = () => {
+    const r = stage.getBoundingClientRect(), span = r.height - H;
+    const p = clamp(-r.top / span), s = Math.min(F - 1, p * (F - 1 + HOLD_END));
+    const k = Math.min(F - 2, Math.floor(s)), u = s - k;
+    return { k, u: s >= F - 1 ? 1 : u, last: s >= F - 1, off: Math.min(0, r.bottom - H) };
+  };
+
+  const target = (f, i, time) => {
+    let x = X[f][i], y = Y[f][i];
+    const kd = K[f][i], m = META[f];
+    if (kd === 3) y += Math.sin((x - m.ox) / m.s * 13 + time * 4.5 + (Y[f][i] - m.oy) / m.s * 9) * m.s * .045;
+    else if (kd === 6) { const base = m.oy + m.s * .94, col = Math.floor((x - m.ox) / m.s * 100 / 6.8), h = .28 + .72 * Math.abs(Math.sin(time * 2.4 + col * .9)); y = base - (base - y) * h; }
+    return [x, y];
+  };
+
+  const drawGrid = () => {
+    ctx.font = '11px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i], dx = c.x - mouse.x, dy = c.y - mouse.y, dist = Math.sqrt(dx * dx + dy * dy);
+      if (!reduce && Math.random() < .0006) c.f = 1;
+      const near = dist < 170 ? 1 - dist / 170 : 0, a = Math.max(near * .5, c.f * .28);
+      if (a > .02) {
+        if (Math.random() < .04) c.d = Math.random() * 10 | 0;
+        ctx.fillStyle = near > c.f ? `rgba(139,123,255,${a})` : `rgba(231,235,243,${a})`;
+        ctx.fillText(near > .6 ? (c.d / 10).toFixed(1) : c.d, c.x, c.y);
+      } else { ctx.fillStyle = 'rgba(231,235,243,.07)'; ctx.fillRect(c.x, c.y, 1.2, 1.2); }
+      if (c.f > 0) c.f = Math.max(0, c.f - .008);
+    }
+  };
+
+  const dotsEl = document.getElementById('dots');
+  dotsEl.innerHTML = LABELS.map((l, i) => `<button type="button" data-jump="${i}" aria-label="${l}"><i></i></button>`).join('');
+  const dotBtns = [...dotsEl.children];
+  const jump = j => {
+    const top = stage.getBoundingClientRect().top + scrollY, span = stage.offsetHeight - innerHeight;
+    const s = j === 0 ? 0 : j + .12, p = clamp(s / (F - 1 + HOLD_END));
+    scrollTo({ top: top + p * span, behavior: reduce ? 'auto' : 'smooth' });
+  };
+  document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); jump(+b.dataset.jump); }));
+
+  let lastNow = 0, lastActive = -1;
+  const frame = now => {
+    if (!reduce) requestAnimationFrame(frame);
+    if (document.hidden || !ready) return;
+    const dt = Math.min(2, (now - lastNow) / 16.7 || 1); lastNow = now;
+    const time = now * .001;
+    ctx.clearRect(0, 0, W, H);
+    drawGrid();
+    const { k, u, last, off } = state();
+    const m = last ? 1 : ease(clamp((u - .4) / .6));
+    const vis = new Array(F).fill(0);
+    if (last) vis[F - 1] = 1;
+    else { vis[k] = 1 - clamp((u - .3) / .12); vis[k + 1] = clamp((u - .86) / .12); }
+    panels.forEach((el, i) => {
+      const v = ease(vis[i]);
+      el.style.opacity = v.toFixed(3);
+      el.style.pointerEvents = v > .6 ? 'auto' : 'none';
+      el.style.visibility = v > .01 ? 'visible' : 'hidden';
+      if (i > 0) el.style.translate = `0 ${((1 - v) * 18).toFixed(1)}px`;
+    });
+    const active = vis.indexOf(Math.max(...vis));
+    if (active !== lastActive) { dotBtns.forEach((b, i) => b.classList.toggle('on', i === active)); lastActive = active; }
+    if (off < -H) return;
+    const a = last ? F - 1 : k, b = last ? F - 1 : k + 1;
+    const mx = mouse.x, my = mouse.y - off, R = W < 700 ? 70 : 105, R2 = R * R, S = SS * 1.2;
+    const blinkOn = Math.floor(time * 1.7) % 2 === 0, wpos = (time * .45) % 1;
+    for (let i = 0; i < N; i++) {
+      const lp = ease(clamp(m * 1.4 - (clamp(X[a][i] / W) * .35 + jit[i])));
+      const [ax, ay] = target(a, i, time), [bx, by] = target(b, i, time);
+      const tx = ax + (bx - ax) * lp, ty = ay + (by - ay) * lp;
+      if (reduce) { px[i] = tx; py[i] = ty; }
+      else {
+        vx[i] += (tx - px[i]) * .055 * dt; vy[i] += (ty - py[i]) * .055 * dt;
+        const dx = px[i] - mx, dy = py[i] - my, d2 = dx * dx + dy * dy;
+        if (d2 < R2 && d2 > .01) { const d = Math.sqrt(d2), f = (1 - d / R) * 7 * dt; vx[i] += dx / d * f; vy[i] += dy / d * f; }
+        vx[i] *= .82; vy[i] *= .82; px[i] += vx[i] * dt; py[i] += vy[i] * dt;
+      }
+      const sp = vx[i] * vx[i] + vy[i] * vy[i];
+      if (sp > 4 && Math.random() < .2) dg[i] = Math.random() * 10 | 0;
+      else if (Math.random() < .0015) dg[i] = Math.random() * 10 | 0;
+      const f = lp > .5 ? b : a, kd = K[f][i];
+      let tone = i % 7 === 0 ? 1 : 0;
+      if (kd === 1) tone = 2;
+      else if (kd === 2) { if (!blinkOn && lp > .9) continue; tone = 3; }
+      else if (kd === 3 || kd === 6) tone = i % 3 === 0 ? 2 : 0;
+      else if (kd === 4) tone = Math.sin(time * 3.5 + i * 1.37) > .5 ? 3 : 2;
+      else if (kd === 5) { const t = (X[f][i] - META[f].ox) / META[f].s, dd = Math.abs(t - wpos); tone = dd < .04 ? 3 : dd < .09 ? 2 : 1; }
+      if (sp > 6) tone = 2;
+      ctx.drawImage(SPR[tone][dg[i]], px[i] - S / 2, py[i] + off - S / 2, S, S);
+    }
+  };
+
+  document.getElementById('copy').addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    try { await navigator.clipboard.writeText('swarnim.sawane@gmail.com'); btn.textContent = 'Copied'; }
+    catch (err) { btn.textContent = 'Select the address to copy'; }
+    setTimeout(() => { btn.textContent = 'Copy email'; }, 2200);
+  });
+
+  {
+    const form = document.getElementById('cform'), stat = document.getElementById('f-stat'), send = document.getElementById('f-send');
+    const fields = { name: document.getElementById('f-name'), email: document.getElementById('f-email'), message: document.getElementById('f-msg') };
+    const say = (t, cls) => { stat.textContent = t; stat.className = 'fstat' + (cls ? ' ' + cls : ''); };
+    Object.values(fields).forEach(f => f.addEventListener('input', () => { f.removeAttribute('aria-invalid'); if (stat.classList.contains('err')) say(''); }));
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      let bad = null;
+      if (!fields.name.value.trim()) bad = [fields.name, 'Add your name first.'];
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.value.trim())) bad = [fields.email, 'Enter a valid email address.'];
+      else if (!fields.message.value.trim()) bad = [fields.message, 'Write a short message first.'];
+      if (bad) { bad[0].setAttribute('aria-invalid', 'true'); bad[0].focus(); say(bad[1], 'err'); return; }
+      send.disabled = true; send.textContent = 'Sending…'; say('');
+      try {
+        const r = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        if (!r.ok) throw new Error('status ' + r.status);
+        form.reset(); say("Message sent. I'll get back to you soon.", 'ok');
+      } catch (err) {
+        say("Couldn't send right now. Email me at swarnim.sawane@gmail.com instead.", 'err');
+      } finally { send.disabled = false; send.textContent = 'Send message'; }
+    });
+  }
+
+
+  /* intro line: streams like model output, suggests ghost text, accepts with Tab */
+  {
+    const typed = document.getElementById('typed'), ghost = document.getElementById('ghost'), key = document.getElementById('tabkey');
+    const line = 'Building developer tools at Oracle, and a prompt\u2011completion app on the side.';
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const run = async () => {
+      const cut = line.indexOf(', and') + 1;
+      typed.textContent = ''; ghost.textContent = '';
+      await wait(900);
+      let i = 0;
+      while (i < cut) { i = Math.min(cut, i + 1 + (Math.random() * 3 | 0)); typed.textContent = line.slice(0, i); await wait(45 + Math.random() * 60); }
+      ghost.textContent = line.slice(cut); key.classList.add('show');
+      await wait(1100);
+      key.classList.add('down'); await wait(170);
+      typed.textContent = line; ghost.textContent = ''; key.classList.remove('down');
+      await wait(500); key.classList.remove('show');
+    };
+    if (!reduce) run();
+  }
+  const start = () => { build(); requestAnimationFrame(frame); };
+  const fontReady = document.fonts ? Promise.race([Promise.all([document.fonts.load(`700 100px ${SANS}`), document.fonts.load(`500 12px ${MONO}`)]), new Promise(r => setTimeout(r, 1800))]) : Promise.resolve();
+  fontReady.then(start, start);
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { build(); if (reduce) frame(performance.now()); }, 180); });
+  if (reduce) addEventListener('scroll', () => frame(performance.now()), { passive: true });
+}
+</script>
+</body>
+</html>
